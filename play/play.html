@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>游戏详情</title>
-    <link rel="stylesheet" href="play.css" />
+    <link rel="stylesheet" href="play.css?v=fullscreen" />
     <link rel="stylesheet" href="../css/content.css" />
   </head>
   <body>
@@ -22,11 +22,10 @@
 
       <!-- 中部：游戏画面（横跨整行，尺寸放大） -->
       <section class="block game-block">
-        <div class="game-frame-wrap">
+        <div class="game-frame-wrap" id="gameFrameWrap">
           <iframe id="gameFrame" src="" allowfullscreen title="游戏画面"></iframe>
-          <button class="game-zoom-btn" id="gameZoomBtn" type="button" aria-label="放大游戏画面">放大全屏</button>
+          <button class="game-zoom-btn" id="gameZoomBtn" type="button" disabled>放大全屏</button>
         </div>
-        <p class="game-hint">点击上方画面或「放大全屏」可进入全屏体验，按 ESC 退出。</p>
       </section>
 
       <!-- 底部：两列 — 左=更新日志 + 操作方式/更新计划 / 右=玩家反馈 -->
@@ -69,12 +68,6 @@
       </div>
     </div>
 
-    <!-- Lightbox：全屏游戏 -->
-    <div class="lightbox" id="lightbox" aria-hidden="true">
-      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭放大">×</button>
-      <iframe id="lightboxFrame" src="" allowfullscreen title="游戏全屏"></iframe>
-    </div>
-
     <!-- 弹出日志详情 -->
     <div class="log-modal" id="logModal" aria-hidden="true">
       <div class="log-modal-bg" id="logModalBg"></div>
@@ -85,6 +78,6 @@
       </div>
     </div>
 
-    <script src="play.js"></script>
+    <script src="play.js?v=fullscreen"></script>
   </body>
 </html>

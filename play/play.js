@@ -209,52 +209,60 @@
     container.appendChild(script);
   };
 
-  const openLightbox = (url) => {
-    const lb = $("lightbox");
-    const frame = $("lightboxFrame");
-    if (!lb || !frame) return;
-    frame.src = url;
-    lb.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeLightbox = () => {
-    const lb = $("lightbox");
-    const frame = $("lightboxFrame");
-    if (!lb || !frame) return;
-    lb.setAttribute("aria-hidden", "true");
-    frame.src = "";
-    document.body.style.overflow = "";
-  };
-
-  const bindLightbox = (gameUrl) => {
-    const frame = $("gameFrame");
+  const bindFullscreen = (frame) => {
+    const wrap = $("gameFrameWrap");
     const zoomBtn = $("gameZoomBtn");
-    const lb = $("lightbox");
-    const lbClose = $("lightboxClose");
+    if (!wrap || !zoomBtn) return;
 
-    if (frame) {
-      frame.addEventListener("click", () => openLightbox(gameUrl));
-    }
+    const isExpanded = () => wrap.classList.contains("is-expanded");
+    const updateButton = () => {
+      zoomBtn.textContent = document.fullscreenElement === wrap || isExpanded()
+        ? "退出全屏"
+        : "放大全屏";
+    };
+    const setExpanded = (expanded) => {
+      wrap.classList.toggle("is-expanded", expanded);
+      document.body.classList.toggle("game-expanded", expanded);
+      updateButton();
+    };
 
-    if (zoomBtn) {
-      zoomBtn.addEventListener("click", () => openLightbox(gameUrl));
-    }
-
-    if (lb) {
-      lb.addEventListener("click", (e) => {
-        if (e.target === lb || e.target === lbClose) closeLightbox();
-      });
-    }
-    if (lbClose) lbClose.addEventListener("click", closeLightbox);
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (lb && lb.getAttribute("aria-hidden") === "false") {
-        closeLightbox();
-        return;
+    let changing = false;
+    zoomBtn.addEventListener("click", async () => {
+      if (changing) return;
+      changing = true;
+      try {
+        if (document.fullscreenElement === wrap) {
+          await document.exitFullscreen();
+        } else if (isExpanded()) {
+          setExpanded(false);
+        } else if (document.fullscreenEnabled && wrap.requestFullscreen) {
+          try {
+            await wrap.requestFullscreen();
+          } catch {
+            setExpanded(true);
+          }
+        } else {
+          setExpanded(true);
+        }
+      } finally {
+        changing = false;
       }
     });
+    document.addEventListener("fullscreenchange", updateButton);
+
+    const exitExpanded = (event) => {
+      if (event.key !== "Escape" || !isExpanded()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      zoomBtn.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", exitExpanded, true);
+    // Key events in the embedded game do not bubble to the parent document.
+    frame.addEventListener("load", () => {
+      frame.contentDocument?.addEventListener("keydown", exitExpanded, true);
+    });
+    zoomBtn.disabled = false;
   };
 
   const bindLogModal = () => {
@@ -336,8 +344,8 @@
   const gameUrl = resolveFromRepoRoot(game.gameUrl);
   const frame = $("gameFrame");
   if (frame && gameUrl) {
+    bindFullscreen(frame);
     frame.src = gameUrl;
-    bindLightbox(gameUrl);
   }
 
   bindLogModal();
